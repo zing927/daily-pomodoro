@@ -3,132 +3,97 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>25/15 · 专注计时器</title>
+  <meta name="theme-color" content="#eee6d7" />
+  <title>一树番茄 · 每日专注</title>
   <link rel="stylesheet" href="style.css" />
-  <style>
-    @media (min-width: 761px) {
-      .timer-app { display:grid; grid-template-columns:minmax(0,1fr) 320px; grid-template-rows:auto 1fr auto; column-gap:64px; }
-      .topbar,.timer-app>footer { grid-column:1 / -1; }
-      .timer-view { grid-column:1; grid-row:2; min-height:560px; }
-      .side-panel { grid-column:2; grid-row:2; align-self:center; }
-      .side-panel .task-area,.side-panel .records,.side-panel .today-summary { margin:0; }
-      .side-panel .task-area { border-top:0; padding-top:0; }
-      .side-panel .records { margin-top:28px; }
-      .side-panel .today-summary { margin-top:28px; }
-      .timer-app>footer { grid-row:3; }
-    }
-    @media (max-width:760px) { .side-panel { display:contents; } }
-    .tomato-goal { width:min(360px, 82%); margin-top:42px; color:#8e989d; }
-    .tomato-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; font:10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.12em; text-transform:uppercase; }
-    .tomato-heading b { color:#f1f3ef; font-weight:500; letter-spacing:.04em; }
-    .tomato-row { display:grid; grid-template-columns:repeat(8, 1fr); gap:10px; }
-    .tomato-row i { position:relative; width:22px; height:19px; display:block; justify-self:center; border:1px solid #59656b; border-radius:48% 48% 45% 45%; opacity:.7; transform:scale(.86); transition:.25s ease; }
-    .tomato-row i::before { content:""; position:absolute; left:7px; top:-5px; width:8px; height:6px; border-radius:100% 0 100% 0; background:#59656b; transform:rotate(-25deg); }
-    .tomato-row i.done { border-color:#ff6845; background:#ff6845; opacity:1; transform:scale(1); box-shadow:0 0 14px rgba(255,104,69,.35); }
-    .tomato-row i.done::before { background:#9bd08b; }
-    .tomato-goal small { display:none; }
-    @media (min-width:761px) {
-      .side-panel { padding:28px; border:1px solid rgba(255,255,255,.08); border-radius:25px; background:linear-gradient(145deg,#20272e,#171c21); box-shadow:0 24px 55px rgba(28,32,35,.14), inset 0 1px rgba(255,255,255,.06); }
-      .side-panel .task-area,.side-panel .records,.side-panel .today-summary { border-color:rgba(255,255,255,.1); }
-      .side-panel .task-area { border-top:0; }
-      .side-panel .task-area label,.side-panel .records label,.side-panel .today-summary label { color:#89949b; }
-      .side-panel .task-input-wrap { border-color:rgba(255,255,255,.45); }
-      .side-panel .task-input-wrap input,.side-panel .record-name { color:#eef1ee; }
-      .side-panel .records-heading span,.side-panel .record-duration,.side-panel .record-time,.side-panel .summary-item small { color:#89949b; }
-      .side-panel .summary-heading button { color:#89949b; }
-      .side-panel .record { border-color:rgba(255,255,255,.1); }
-      .side-panel { align-self:stretch; height:auto; margin-top:28px; display:flex; flex-direction:column; justify-content:space-between; }
-      .side-panel .records { flex:1; margin-top:0; }
-      .side-panel .today-summary { margin-top:0; }
-    }
-    @media (max-width:760px) {
-      .side-panel { display:block; margin-top:24px; padding:22px; border:1px solid rgba(255,255,255,.08); border-radius:20px; background:linear-gradient(145deg,#20272e,#171c21); box-shadow:0 18px 40px rgba(28,32,35,.14); }
-      .side-panel .task-area,.side-panel .records,.side-panel .today-summary { border-color:rgba(255,255,255,.1); }
-      .side-panel .task-area { border-top:0; }
-      .side-panel .task-area label,.side-panel .records label,.side-panel .today-summary label { color:#89949b; }
-      .side-panel .task-input-wrap { border-color:rgba(255,255,255,.45); }
-      .side-panel .task-input-wrap input,.side-panel .record-name { color:#eef1ee; }
-      .side-panel .records-heading span,.side-panel .record-duration,.side-panel .record-time,.side-panel .summary-item small,.side-panel .summary-heading button { color:#89949b; }
-      .side-panel .record { border-color:rgba(255,255,255,.1); }
-    }
-    @media (max-width:480px) { .tomato-goal { margin-top:32px; } .tomato-row { gap:6px; } }
-  </style>
-  <style>
-    .timer-view::before, .timer-view::after { content:none; }
-    /* Unified focus workspace: one product surface, one visual hierarchy. */
-    .timer-app { display:flex !important; width:min(1120px,100%); }
-    .timer-view { width:100%; min-height:620px; margin-top:32px; border-radius:28px 28px 0 0; }
-    .side-panel { width:100%; margin-top:0 !important; padding:0 28px 24px; display:grid !important; grid-template-columns:1.15fr 1.55fr 1fr; align-self:auto !important; height:auto !important; border:0; border-radius:0 0 28px 28px; background:linear-gradient(145deg,#20272e,#171c21); box-shadow:0 24px 55px rgba(28,32,35,.18), inset 0 -1px rgba(255,255,255,.03); }
-    .side-panel .task-area,.side-panel .records,.side-panel .today-summary { min-width:0; margin:0; padding:26px 24px 16px; border-top:0; border-left:1px solid rgba(255,255,255,.1); }
-    .side-panel .task-area { border-left:0; }
-    .side-panel .records { flex:initial; }
-    .side-panel .today-summary { margin-top:0; }
-    .side-panel .today-summary { position:relative; }
-    .side-panel .today-summary .summary-heading button { position:absolute; top:26px; right:24px; }
-    .logo .logo-tomatoes { margin-left:7px; font-size:14px; letter-spacing:0; }
-    .reset-top { color:var(--accent) !important; }
-    .side-panel .record-list { max-height:224px; overflow-y:auto; overflow-x:hidden; padding-right:6px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.22) transparent; }
-    .side-panel .record-list::-webkit-scrollbar { width:4px; }
-    .side-panel .record-list::-webkit-scrollbar-thumb { border-radius:99px; background:rgba(255,255,255,.22); }
-    .side-panel .record { padding:9px 0; }
-    @media (max-width:760px) {
-      .timer-view { min-height:500px; border-radius:22px 22px 0 0; }
-      .side-panel { display:block !important; padding:0 22px 18px; border-radius:0 0 22px 22px; }
-      .side-panel .task-area,.side-panel .records,.side-panel .today-summary { padding:22px 0; border-left:0; border-top:1px solid rgba(255,255,255,.1); }
-      .side-panel .task-area { border-top:0; }
-      .side-panel .today-summary .summary-heading button { top:22px; right:0; }
-    }
-  </style>
-  <style>
-    :root {
-      --font-ui: "Avenir Next", "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
-      --font-number: "SF Mono", "Roboto Mono", "Menlo", monospace;
-    }
-    body, button, input { font-family:var(--font-ui); }
-    .logo, .quiet-button, .mode, .control, .start, .task-input-wrap input,
-    .record, .record-name, .record-type, .summary-item small, .summary-heading button,
-    footer, .empty-records { font-family:var(--font-ui); }
-    .mode-label, .timer-view::before, .timer-view::after, .tomato-heading,
-    .records-heading span, .record-duration, .record-time { font-family:var(--font-number); }
-    .clock, .summary-item strong { font-family:var(--font-number); font-variant-numeric:tabular-nums; }
-    .logo { font-weight:700; letter-spacing:-.045em; }
-    .logo b { font-weight:600; }
-    .quiet-button, .mode, .control, .start { font-weight:600; letter-spacing:-.01em; }
-    .mode-label, .tomato-heading, .records label, .today-summary label, .task-area label { letter-spacing:.1em; }
-    .clock { font-weight:400; letter-spacing:-.12em; }
-    .record-name, .task-input-wrap input { font-weight:500; }
-    .summary-item strong { font-weight:600; }
-    .topbar { min-height:52px; }
-    .logo { display:flex; align-items:center; gap:11px; }
-    .logo-mark { width:30px; height:30px; display:grid; place-items:center; border-radius:9px; color:#fff !important; background:var(--accent); font:700 13px var(--font-number); letter-spacing:-.08em; box-shadow:0 6px 16px rgba(255,104,69,.22); }
-    .logo-copy { display:flex; flex-direction:column; gap:3px; }
-    .logo-copy strong { color:var(--ink); font:700 14px/1 var(--font-ui); letter-spacing:-.04em; }
-    .logo-copy small { color:var(--muted); font:9px/1 var(--font-number); letter-spacing:.12em; }
-    .logo-tomatoes { margin-left:5px !important; font-size:12px !important; letter-spacing:0 !important; filter:saturate(.82); }
-    .top-actions { gap:0; padding:4px; border:1px solid var(--line); border-radius:999px; background:rgba(255,255,255,.34); box-shadow:0 6px 18px rgba(41,45,47,.05); }
-    .top-actions .quiet-button { height:30px; padding:0 12px; display:flex; align-items:center; justify-content:center; }
-    .top-actions .reset-top { border-right:1px solid var(--line); color:var(--accent) !important; }
-    .top-actions .theme-toggle { width:30px; margin-left:2px; padding:0; border:1px solid var(--line); border-radius:50%; }
-    body.dark .top-actions { background:rgba(255,255,255,.06); }
-    body.dark .top-actions .reset-top { border-color:var(--line); }
-    @media (max-width:560px) { .logo-tomatoes { display:none; } .logo-copy small { display:none; } .top-actions .quiet-button { padding-inline:8px; } .reminder-toggle > span:first-child { display:none; } }
-  </style>
 </head>
 <body>
-  <main class="timer-app">
-    <header class="topbar"><div class="logo"><span class="logo-mark">8</span><div class="logo-copy"><strong>每日番茄</strong><small>DAILY POMODORO</small></div><b class="logo-tomatoes" aria-label="八个番茄">🍅🍅🍅🍅🍅🍅🍅🍅</b></div><div class="top-actions"><button class="quiet-button reset-top" id="resetToday">重置今日</button><button class="quiet-button theme-toggle" id="themeToggle" aria-label="切换暗黑模式">◐</button></div></header>
-    <section class="timer-view">
-      <div class="mode-switch"><button class="mode active" data-minutes="15">计划</button><button class="mode" data-minutes="25">专注</button></div>
-      <p class="mode-label" id="modeLabel">PLANNING SESSION</p>
-      <div class="clock" id="timerLabel">15:00</div>
-      <div class="progress-line"><span id="progressLine"></span></div>
-      <div class="controls"><button class="control" id="resetTimer">重置</button><button class="start" id="toggleTimer">开始</button><button class="control" id="skipTimer">跳过</button></div>
-      <div class="tomato-goal"><div class="tomato-heading"><span>今日专注目标</span><b id="tomatoCount">0 / 8</b></div><div class="tomato-row" id="tomatoRow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <main class="garden-app">
+    <header class="topbar">
+      <a class="brand" href="#garden" aria-label="一树番茄首页">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/tomato-linocut-fruit-v1.png" alt="" /></span>
+        <span><strong>一树番茄</strong><small>每日专注力栽培</small></span>
+      </a>
+      <div class="top-actions">
+        <button id="musicToggle" class="music-toggle" type="button" aria-pressed="true" aria-label="关闭专注音乐">
+          <span>专注音乐</span><i aria-hidden="true"></i>
+        </button>
+        <button id="resetToday">重置今日</button>
+      </div>
+    </header>
+
+    <section class="garden-card" id="garden">
+      <div class="tree-scene">
+        <div id="treeCanvas" class="tree-canvas empty" aria-label="今日番茄树"></div>
+        <div class="scene-top">
+          <span class="harvest-count"><b id="fruitCount">0</b><small>颗收获</small></span>
+        </div>
+      </div>
+
+      <section class="focus-ritual" aria-labelledby="ritualTitle">
+        <div class="session-line">
+          <span>第 <b id="sessionNumber">1</b> 次专注</span>
+          <em id="ritualTag">等待栽种</em>
+        </div>
+
+        <div class="ritual-track" aria-label="番茄树成长阶段">
+          <span data-step="0"><i>01</i>浇水</span>
+          <span data-step="1"><i>02</i>施肥</span>
+          <span data-step="2"><i>03</i>打虫</span>
+          <span data-step="3"><i>04</i>结果</span>
+        </div>
+
+        <p class="eyebrow">本次照料</p>
+        <h1 id="ritualTitle">今天的第一步，<br />种下一树番茄。</h1>
+        <p class="ritual-copy" id="ritualCopy">从一件值得专注的事开始，照料它，也照料今天的注意力。</p>
+
+        <div class="plant-ceremony" id="plantCeremony">
+          <button id="plantTree">种下一树番茄 <i>→</i></button>
+        </div>
+
+        <div class="task-field">
+          <label for="taskInput">落笔后再开始</label>
+          <input id="taskInput" maxlength="60" placeholder="接下来只完成这一件事…" />
+        </div>
+
+        <div class="timer-block">
+          <div class="timer-row">
+            <div class="clock" id="timerLabel">25:00</div>
+            <div class="duration-control" aria-label="调整本次专注时长">
+              <button id="decreaseDuration" aria-label="减少一分钟">−</button>
+              <input id="durationInput" type="number" min="1" max="180" value="25" inputmode="numeric" aria-label="本次专注时长（分钟）" />
+              <span>分钟</span>
+              <button id="increaseDuration" aria-label="增加一分钟">＋</button>
+            </div>
+          </div>
+          <div class="progress-line"><span id="progressLine"></span></div>
+        </div>
+
+        <div class="timer-actions">
+          <button id="resetTimer" class="quiet-control">重置</button>
+          <button id="toggleTimer" class="ritual-button" disabled>先种一树番茄</button>
+        </div>
+        <p class="ritual-message" id="ritualMessage" aria-live="polite">种下一树番茄后，第一轮专注会为它浇水。</p>
+      </section>
     </section>
-    <aside class="side-panel"><section class="task-area"><label id="taskLabel" for="taskInput">当前计划</label><div class="task-input-wrap"><input id="taskInput" value="准备今日工作" /></div></section>
-    <section class="records"><div class="records-heading"><label>今日记录</label><span id="recordTotal">0 次</span></div><div id="recordList" class="record-list"><p class="empty-records">完成一次计时后，记录会显示在这里。</p></div></section>
-    <section class="today-summary"><div class="summary-heading"><label>今日统计</label></div><div class="summary-grid"><div class="summary-item"><span class="summary-mark plan-mark"></span><div><small>计划</small><strong id="planTotal">0 分钟</strong></div></div><div class="summary-item"><span class="summary-mark focus-mark"></span><div><small>专注</small><strong id="focusTotal">0 分钟</strong></div></div></div></section></aside>
+
+    <section class="day-log">
+      <div class="log-heading">
+        <div><small>今日栽培记录</small><h2>一树番茄记得每一次专注</h2></div>
+        <span id="recordTotal">0 次</span>
+      </div>
+      <div id="recordList" class="record-list">
+        <p class="empty-records">第一轮专注，会从浇水开始。</p>
+      </div>
+    </section>
   </main>
+
+  <aside class="completion-toast" id="completionToast" role="status" aria-live="polite" aria-atomic="true">
+    <small>本轮专注完成</small>
+    <strong id="completionTitle">做得很好</strong>
+    <span id="completionCopy">番茄树记住了这段完整的时间。</span>
+  </aside>
+  <audio id="focusMusic" src="assets/focus-music.wav" loop preload="metadata"></audio>
   <script src="app.js"></script>
 </body>
 </html>
