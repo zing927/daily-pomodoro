@@ -15,6 +15,7 @@
         <span><strong>一树番茄</strong><small>每日专注力栽培</small></span>
       </a>
       <div class="top-actions">
+        <button id="statsToggle" class="stats-toggle" type="button">栽培统计</button>
         <button id="musicToggle" class="music-toggle" type="button" aria-pressed="true" aria-label="关闭专注音乐">
           <span>专注音乐</span><i aria-hidden="true"></i>
         </button>
@@ -93,6 +94,48 @@
     <strong id="completionTitle">做得很好</strong>
     <span id="completionCopy">番茄树记住了这段完整的时间。</span>
   </aside>
+
+  <dialog class="stats-dialog" id="statsDialog" aria-labelledby="statsTitle">
+    <section class="stats-panel">
+      <header class="stats-header">
+        <div>
+          <small>FOCUS CULTIVATION ARCHIVE</small>
+          <h2 id="statsTitle">栽培统计</h2>
+          <p>一天一棵树，记录注意力怎样慢慢结果。</p>
+        </div>
+        <button id="statsClose" class="stats-close" type="button" aria-label="关闭统计界面">×</button>
+      </header>
+
+      <div class="stats-toolbar">
+        <div class="stats-tabs" role="tablist" aria-label="统计时间范围">
+          <button class="active" type="button" role="tab" aria-selected="true" data-range="week">周</button>
+          <button type="button" role="tab" aria-selected="false" data-range="month">月</button>
+          <button type="button" role="tab" aria-selected="false" data-range="year">年</button>
+        </div>
+        <div class="stats-period-nav">
+          <button id="statsPrev" type="button" aria-label="查看上一周期">←</button>
+          <strong id="statsPeriod">本周</strong>
+          <button id="statsNext" type="button" aria-label="查看下一周期">→</button>
+          <button id="statsToday" type="button">回到今天</button>
+        </div>
+      </div>
+
+      <div class="stats-summary" aria-label="周期专注汇总">
+        <div><small>成熟番茄</small><strong id="statsTomatoes">0</strong><span>颗</span></div>
+        <div><small>完成专注</small><strong id="statsSessions">0</strong><span>次</span></div>
+        <div><small>专注时间</small><strong id="statsMinutes">0</strong><span>分钟</span></div>
+        <div><small>栽培天数</small><strong id="statsDays">0</strong><span>天</span></div>
+      </div>
+
+      <div id="statsGarden" class="stats-garden week-view" aria-live="polite"></div>
+
+      <footer class="stats-legend">
+        <span><i class="legend-tree"></i>一天一棵番茄树</span>
+        <span><i class="legend-fruit"></i>一颗红果代表一颗成熟番茄</span>
+        <span>数据保存在当前浏览器</span>
+      </footer>
+    </section>
+  </dialog>
   <audio id="focusMusic" src="assets/focus-music.wav" loop preload="metadata"></audio>
   <script src="app.js"></script>
 </body>
