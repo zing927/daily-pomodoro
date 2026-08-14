@@ -8,6 +8,7 @@ const sessionNumber = $('#sessionNumber'), fruitCount = $('#fruitCount'), record
 const completionToast = $('#completionToast'), completionTitle = $('#completionTitle'), completionCopy = $('#completionCopy');
 const focusMusic = $('#focusMusic'), musicToggle = $('#musicToggle');
 const statsToggle = $('#statsToggle'), statsDialog = $('#statsDialog'), statsClose = $('#statsClose');
+const developerToggle = $('#developerToggle'), developerDialog = $('#developerDialog'), developerClose = $('#developerClose');
 const statsGarden = $('#statsGarden'), statsPeriod = $('#statsPeriod'), statsPrev = $('#statsPrev'), statsNext = $('#statsNext'), statsToday = $('#statsToday');
 const statsTomatoes = $('#statsTomatoes'), statsSessions = $('#statsSessions'), statsMinutes = $('#statsMinutes'), statsDays = $('#statsDays');
 const statsTabs = [...document.querySelectorAll('.stats-tabs [data-range]')];
@@ -91,7 +92,8 @@ function prepareReminder() {
     if (AudioContext && !audioContext) audioContext = new AudioContext();
     if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
   } catch {}
-  if ('Notification' in window && Notification.permission === 'default') {
+  const extensionNotifications = typeof chrome !== 'undefined' && Boolean(chrome.notifications);
+  if (!extensionNotifications && 'Notification' in window && Notification.permission === 'default') {
     try {
       const request = Notification.requestPermission();
       if (request?.catch) request.catch(() => {});
@@ -134,7 +136,17 @@ function showCompletionReminder(reminder) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => completionToast.classList.remove('show'), 6500);
   playCompletionChime();
-  if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+  if (document.hidden && typeof chrome !== 'undefined' && chrome.notifications) {
+    try {
+      const notice = chrome.notifications.create({
+        type:'basic',
+        iconUrl:chrome.runtime.getURL('assets/icons/icon-128.png'),
+        title:`一树番茄 · ${reminder.title}`,
+        message:reminder.body
+      });
+      if (notice?.catch) notice.catch(() => {});
+    } catch {}
+  } else if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
     try { new Notification(`一树番茄 · ${reminder.title}`, { body:reminder.body, icon:'assets/tomato-linocut-fruit-v1.png' }); } catch {}
   }
 }
@@ -333,6 +345,9 @@ musicToggle.addEventListener('click',()=>{ musicEnabled=!musicEnabled; syncMusic
 statsToggle.addEventListener('click',()=>{ ensureCurrentDay(); statsCursor=new Date(); renderStats(); statsDialog.showModal(); });
 statsClose.addEventListener('click',()=>statsDialog.close());
 statsDialog.addEventListener('click',event=>{ if(event.target===statsDialog) statsDialog.close(); });
+developerToggle.addEventListener('click',()=>developerDialog.showModal());
+developerClose.addEventListener('click',()=>developerDialog.close());
+developerDialog.addEventListener('click',event=>{ if(event.target===developerDialog) developerDialog.close(); });
 statsPrev.addEventListener('click',()=>moveStatsPeriod(-1));
 statsNext.addEventListener('click',()=>moveStatsPeriod(1));
 statsToday.addEventListener('click',()=>{ statsCursor=new Date(); renderStats(); });

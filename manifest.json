@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "一树番茄 - 每日专注力栽培",
+  "short_name": "一树番茄",
+  "version": "1.0.0",
+  "description": "用一棵逐步生长的番茄树，记录每段完整专注与每日收获。",
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "打开一树番茄",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "notifications"
+  ],
+  "homepage_url": "https://zing927.github.io/daily-pomodoro/"
+}
